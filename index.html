@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별똥별 잡기 게임 🌠</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #0b0b2e, #000);
+    font-family: 'Press Start 2P', cursive, sans-serif;
+    color: white;
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+
+  #game-area {
+    position: relative;
+    width: 100vw;
+    height: 80vh;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .star {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: yellow;
+    border-radius: 50%;
+    box-shadow: 0 0 8px 3px rgba(255, 255, 100, 0.8);
+    image-rendering: pixelated;
+    animation: fall 2.5s linear forwards;
+  }
+
+  @keyframes fall {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(100vh); opacity: 0; }
+  }
+
+  #score {
+    font-size: 16px;
+    margin-top: 10px;
+  }
+
+  #timer {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  #message {
+    position: absolute;
+    font-size: 14px;
+    color: pink;
+    text-shadow: 0 0 5px white;
+    opacity: 0;
+    animation: fade 1s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes fade {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-30px); }
+  }
+
+  #game-over {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    background: rgba(0,0,0,0.7);
+    padding: 20px 40px;
+    border-radius: 10px;
+    display: none;
+  }
+
+  button {
+    background: #ffd700;
+    border: none;
+    color: #000;
+    font-family: inherit;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 3px 0 #b59b00;
+  }
+
+  button:hover {
+    background: #ffee66;
+  }
+
+</style>
+</head>
+<body>
+  <h1>🌟 별똥별 잡기 게임 🌟</h1>
+  <div id="timer">남은 시간: <span id="time">20</span>초</div>
+  <div id="score">점수: <span id="points">0</span></div>
+  <div id="game-area"></div>
+  <div id="game-over">
+    <p>게임 종료! 🌙<br>당신의 소원 점수는 <span id="final-score"></span>점!</p>
+    <button onclick="startGame()">다시하기</button>
+  </div>
+
+<script>
+  const gameArea = document.getElementById('game-area');
+  const scoreDisplay = document.getElementById('points');
+  const timerDisplay = document.getElementById('time');
+  const gameOverScreen = document.getElementById('game-over');
+  const finalScore = document.getElementById('final-score');
+
+  let score = 0;
+  let timeLeft = 20;
+  let gameInterval, timerInterval;
+
+  function random(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function createStar() {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const x = random(0, window.innerWidth - 20);
+    const delay = random(0, 1);
+    star.style.left = x + 'px';
+    star.style.top = '-20px';
+    star.style.animationDelay = delay + 's';
+
+    star.addEventListener('click', () => {
+      score++;
+      scoreDisplay.textContent = score;
+      star.remove();
+      makeWish(x, event.clientY);
+    });
+
+    star.addEventListener('animationend', () => {
+      star.remove();
+    });
+
+    gameArea.appendChild(star);
+  }
+
+  function makeWish(x, y) {
+    const msg = document.createElement('div');
+    msg.id = 'message';
+    msg.textContent = 'Make a wish!';
+    msg.style.left = x + 'px';
+    msg.style.top = (y - 30) + 'px';
+    gameArea.appendChild(msg);
+    setTimeout(() => msg.remove(), 1000);
+  }
+
+  function startGame() {
+    score = 0;
+    timeLeft = 20;
+    scoreDisplay.textContent = score;
+    timerDisplay.textContent = timeLeft;
+    gameOverScreen.style.display = 'none';
+
+    gameInterval = setInterval(createStar, 600);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerDisplay.textContent = timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  function endGame() {
+    clearInterval(gameInterval);
+    clearInterval(timerInterval);
+    document.querySelectorAll('.star').forEach(star => star.remove());
+    finalScore.textContent = score;
+    gameOverScreen.style.display = 'block';
+  }
+
+  startGame();
+</script>
+</body>
+</html>
